@@ -1,0 +1,157 @@
+{
+  "scenario": "successful_full_flow",
+  "decision_mode": "mock",
+  "max_steps": 8,
+  "total_steps_used": 6,
+  "turns": [
+    {
+      "turn": 1,
+      "user_message": "אני מחפש דירת 2 חדרים בחיפה עד 5000 ש״ח",
+      "status": "final",
+      "final_text": "מצאתי את הדירות המתאימות הבאות:\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?",
+      "trace": [
+        {
+          "step": 1,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "tool",
+            "name": "filter_apartments",
+            "args": {
+              "city": "חיפה",
+              "max_budget": 5000,
+              "rooms": 2
+            }
+          },
+          "observation": {
+            "status": "ok",
+            "data": {
+              "apartments": [
+                {
+                  "id": "apt_1",
+                  "city": "חיפה",
+                  "neighborhood": "כרמל מרכזי",
+                  "price": 4600,
+                  "rooms": 2,
+                  "parking": true,
+                  "move_in_month": "2027-01",
+                  "description": "דירת 2 חדרים מוארת ומשופצת בקרבת מרכז הכרמל.",
+                  "missing_fields": []
+                },
+                {
+                  "id": "apt_2",
+                  "city": "חיפה",
+                  "neighborhood": "נווה שאנן",
+                  "price": 4700,
+                  "rooms": 2,
+                  "parking": null,
+                  "move_in_month": "2027-01",
+                  "description": "דירה נעימה בקומה שנייה, קרובה לטכניון.",
+                  "missing_fields": [
+                    "parking"
+                  ]
+                }
+              ],
+              "count": 2,
+              "is_mock": false
+            },
+            "attempts": 1
+          }
+        },
+        {
+          "step": 2,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "tool",
+            "name": "get_neighborhood_info",
+            "args": {
+              "city": "חיפה",
+              "neighborhood": "כרמל מרכזי"
+            }
+          },
+          "observation": {
+            "status": "ok",
+            "data": {
+              "city": "חיפה",
+              "neighborhood": "כרמל מרכזי",
+              "noise_level": 5,
+              "public_transport_score": 9,
+              "is_mock": true
+            },
+            "attempts": 1
+          }
+        },
+        {
+          "step": 3,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "tool",
+            "name": "get_neighborhood_info",
+            "args": {
+              "city": "חיפה",
+              "neighborhood": "נווה שאנן"
+            }
+          },
+          "observation": {
+            "status": "ok",
+            "data": {
+              "city": "חיפה",
+              "neighborhood": "נווה שאנן",
+              "noise_level": 4,
+              "public_transport_score": 8,
+              "is_mock": true
+            },
+            "attempts": 1
+          }
+        },
+        {
+          "step": 4,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "final",
+            "text": "מצאתי את הדירות המתאימות הבאות:\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?"
+          }
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "user_message": "אני מאשר, תקבע לי צפייה ל-apt_1 ב-2026-12-20 17:00",
+      "user_approved_in_state": true,
+      "status": "final",
+      "final_text": "הצפייה לדירה apt_1 נקבעה בהצלחה למועד 2026-12-20 17:00 (מספר אישור: BOOK-apt_1-2026-12-20_1700).",
+      "trace": [
+        {
+          "step": 5,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "tool",
+            "name": "schedule_viewing",
+            "args": {
+              "apartment_id": "apt_1",
+              "date_time": "2026-12-20 17:00"
+            }
+          },
+          "observation": {
+            "status": "ok",
+            "data": {
+              "apartment_id": "apt_1",
+              "date_time": "2026-12-20 17:00",
+              "confirmation_status": "confirmed",
+              "booking_id": "BOOK-apt_1-2026-12-20_1700",
+              "is_mock": true
+            },
+            "attempts": 1
+          }
+        },
+        {
+          "step": 6,
+          "decision_mode": "mock",
+          "action": {
+            "kind": "final",
+            "text": "הצפייה לדירה apt_1 נקבעה בהצלחה למועד 2026-12-20 17:00 (מספר אישור: BOOK-apt_1-2026-12-20_1700)."
+          }
+        }
+      ]
+    }
+  ]
+}

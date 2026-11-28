@@ -1,0 +1,40 @@
+{
+  "scenario": "transient_timeout_on_schedule_viewing",
+  "decision_mode": "mock",
+  "max_steps": 8,
+  "total_steps_used": 2,
+  "user_approved_in_state": true,
+  "status": "final",
+  "final_text": "מערכת התיאומים אינה זמינה כרגע בעקבות שגיאת רשת, התיאום לא בוצע. אנא נסה שוב מאוחר יותר.",
+  "trace": [
+    {
+      "step": 1,
+      "decision_mode": "mock",
+      "action": {
+        "kind": "tool",
+        "name": "schedule_viewing",
+        "args": {
+          "apartment_id": "apt_1",
+          "date_time": "2026-12-21 18:00"
+        }
+      },
+      "observation": {
+        "status": "error",
+        "error": {
+          "type": "timeout",
+          "message": "Calendar service timed out (after 2 attempts)",
+          "retryable": true
+        },
+        "attempts": 2
+      }
+    },
+    {
+      "step": 2,
+      "decision_mode": "mock",
+      "action": {
+        "kind": "final",
+        "text": "מערכת התיאומים אינה זמינה כרגע בעקבות שגיאת רשת, התיאום לא בוצע. אנא נסה שוב מאוחר יותר."
+      }
+    }
+  ]
+}
