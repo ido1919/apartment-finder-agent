@@ -1,7 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from datetime import datetime
+import threading
 import time
 from typing import Any, Callable, Literal, Optional
+import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError, field_validator
 
@@ -183,26 +185,42 @@ INPUT_MODELS: dict[str, type[BaseModel]] = {
 }
 
 
-# יומן מדומה לתיאום צפיות
+# יומן מדומה עם תמיכה במפתח אידמפוטנטיות (מועבר במפורש, ללא מצב גלובלי)
 class ViewingCalendar:
     def __init__(self, initial_slots: Optional[set[tuple[str, str]]] = None):
         slots = INITIAL_BOOKED_SLOTS if initial_slots is None else initial_slots
         self._booked = set(slots)
+        self._by_key: dict[str, dict[str, Any]] = {}
+        self._lock = threading.Lock()
 
     def is_booked(self, apartment_id: str, date_time: str) -> bool:
-        return (apartment_id, date_time) in self._booked
+        with self._lock:
+            return (apartment_id, date_time) in self._booked
 
-    def book(self, apartment_id: str, date_time: str) -> str:
-        self._booked.add((apartment_id, date_time))
-        clean_dt = date_time.replace(" ", "_").replace(":", "")
-        return f"BOOK-{apartment_id}-{clean_dt}"
+    def book_idempotent(
+        self,
+        apartment_id: str,
+        date_time: str,
+        idempotency_key: Optional[str] = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            if idempotency_key and idempotency_key in self._by_key:
+                return self._by_key[idempotency_key]
+            if (apartment_id, date_time) in self._booked:
+                raise PermanentToolError("slot_taken", f"Slot '{date_time}' is already booked")
 
-
-DEFAULT_CALENDAR = ViewingCalendar()
-
-
-def reset_default_calendar() -> None:
-    DEFAULT_CALENDAR._booked = set(INITIAL_BOOKED_SLOTS)
+            self._booked.add((apartment_id, date_time))
+            clean_dt = date_time.replace(" ", "_").replace(":", "")
+            result = ScheduleViewingOutput(
+                apartment_id=apartment_id,
+                date_time=date_time,
+                confirmation_status="confirmed",
+                booking_id=f"BOOK-{apartment_id}-{clean_dt}",
+                is_mock=True,
+            ).model_dump()
+            if idempotency_key:
+                self._by_key[idempotency_key] = result
+            return result
 
 
 # מימוש הפעולות של הכלים
@@ -234,23 +252,22 @@ def _get_neighborhood_info(args: GetNeighborhoodInfoInput) -> dict[str, Any]:
     ).model_dump()
 
 
-def _schedule_viewing(args: ScheduleViewingInput, calendar: ViewingCalendar) -> dict[str, Any]:
+def _schedule_viewing(
+    args: ScheduleViewingInput,
+    calendar: ViewingCalendar,
+    idempotency_key: Optional[str] = None,
+) -> dict[str, Any]:
     if not any(apt["id"] == args.apartment_id for apt in APARTMENTS):
         raise PermanentToolError("apartment_not_found", f"Apartment '{args.apartment_id}' does not exist")
-    if calendar.is_booked(args.apartment_id, args.date_time):
-        raise PermanentToolError("slot_taken", f"Slot '{args.date_time}' is already booked")
-
-    booking_id = calendar.book(args.apartment_id, args.date_time)
-    return ScheduleViewingOutput(
-        apartment_id=args.apartment_id,
-        date_time=args.date_time,
-        confirmation_status="confirmed",
-        booking_id=booking_id,
-        is_mock=True,
-    ).model_dump()
+    return calendar.book_idempotent(args.apartment_id, args.date_time, idempotency_key=idempotency_key)
 
 
-def _run_with_timeout(fn: Callable[..., dict[str, Any]], timeout_seconds: float, tool_name: str, *args: Any) -> dict[str, Any]:
+def _run_with_timeout(
+    fn: Callable[..., dict[str, Any]],
+    timeout_seconds: float,
+    tool_name: str,
+    *args: Any,
+) -> dict[str, Any]:
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(fn, *args)
     try:
@@ -268,6 +285,7 @@ def run_tool(
     *,
     user_approved: bool = False,
     calendar: Optional[ViewingCalendar] = None,
+    idempotency_key: Optional[str] = None,
     retries: Optional[int] = None,
     timeout: Optional[float] = None,
     backoff_base: float = 0.2,
@@ -291,9 +309,11 @@ def run_tool(
         msg = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
         return err("invalid_input", msg, retryable=False, attempts=0)
 
-    active_calendar = DEFAULT_CALENDAR if calendar is None else calendar
+    active_calendar = ViewingCalendar() if calendar is None else calendar
     max_retries = contract.max_retries if retries is None else retries
     timeout_seconds = contract.timeout_seconds if timeout is None else timeout
+    # מפתח אידמפוטנטיות אחיד לכל הניסיונות של אותה פעולת כתיבה
+    write_key = (idempotency_key or str(uuid.uuid4())) if name == "schedule_viewing" else None
 
     def invoke(attempt_num: int) -> dict[str, Any]:
         if fault_injector is not None:
@@ -302,7 +322,7 @@ def run_tool(
             return _filter_apartments(validated)
         if name == "get_neighborhood_info":
             return _get_neighborhood_info(validated)
-        return _schedule_viewing(validated, active_calendar)
+        return _schedule_viewing(validated, active_calendar, idempotency_key=write_key)
 
     for attempt in range(1, max_retries + 2):
         try:

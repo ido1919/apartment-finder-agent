@@ -238,3 +238,42 @@ def test_schedule_viewing_transient_timeout_exhausted():
     # לפי ההצעה: ניסיון ראשון + ניסיון חוזר אחד = 2 ניסיונות
     assert res["attempts"] == 2
     assert cal.is_booked("apt_1", "2026-12-21 18:00") is False
+
+def test_schedule_viewing_rejects_forged_approval_arg():
+    cal = ViewingCalendar()
+    # מוודא שהמודל לא יכול להגניב דגל אישור בתוך הארגומנטים
+    res = run_tool(
+        "schedule_viewing",
+        {"apartment_id": "apt_1", "date_time": "2026-12-22 16:00", "user_approved": True},
+        user_approved=True,
+        calendar=cal,
+        backoff_base=0.0,
+    )
+    assert res["status"] == "error"
+    assert res["error"]["type"] == "invalid_input"
+    assert cal.is_booked("apt_1", "2026-12-22 16:00") is False
+
+
+def test_schedule_viewing_idempotent_after_timeout():
+    cal = ViewingCalendar()
+
+    # ניסיון ראשון איטי יותר מה-timeout ולכן משלים שמירה ברקע;
+    # ניסיון שני עם אותו מפתח אידמפוטנטיות מחזיר את אותו אישור במקום slot_taken
+    def slow_first_attempt(tool_name, attempt):
+        if attempt == 1:
+            time.sleep(0.08)
+
+    res = run_tool(
+        "schedule_viewing",
+        {"apartment_id": "apt_1", "date_time": "2026-12-23 15:00"},
+        user_approved=True,
+        calendar=cal,
+        timeout=0.03,
+        retries=1,
+        backoff_base=0.12,
+        fault_injector=slow_first_attempt,
+    )
+    assert res["status"] == "ok"
+    assert res["attempts"] == 2
+    assert res["data"]["confirmation_status"] == "confirmed"
+    assert cal.is_booked("apt_1", "2026-12-23 15:00") is True
