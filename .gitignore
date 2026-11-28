@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables & secrets
+.env
+*.key
+
+# macOS / Editor
+.DS_Store
+.vscode/
