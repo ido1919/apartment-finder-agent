@@ -124,3 +124,4 @@ def test_step_budget_stops_infinite_loop():
     res = run_agent_turn(state, "חפש", calendar=cal, decider=infinite_decider, max_steps=3)
     assert res["status"] == "budget_exhausted"
     assert len(res["trace"]) == 3
+
