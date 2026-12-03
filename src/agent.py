@@ -75,12 +75,19 @@ def mock_decide(
     if is_viewing_request:
         viewing_obs = [o for o in turn_observations if o["name"] == "schedule_viewing"]
         if not viewing_obs:
-            apt_id = (
-                parsed["apartment_id"]
-                or state.approved_apartment_id
-                or (state.last_apartments[0]["id"] if state.last_apartments else "apt_1")
-            )
-            date_time = parsed["date_time"] or "2026-12-20 17:00"
+            apt_id = parsed["apartment_id"] or state.approved_apartment_id
+            date_time = parsed["date_time"]
+
+            # לא ממציאים מזהה דירה או מועד אם המשתמש לא ציין אותם
+            if not apt_id or not date_time:
+                return {
+                    "kind": "clarify",
+                    "text": (
+                        "כדי לתאם צפייה בלי להמציא פרטים, אנא ציין את מזהה הדירה (למשל apt_1) "
+                        "ואת המועד המבוקש בפורמט YYYY-MM-DD HH:MM."
+                    ),
+                }
+
             return {
                 "kind": "tool",
                 "name": "schedule_viewing",
@@ -215,7 +222,6 @@ class GeminiDecider:
         return self.types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
             tools=[self.types.Tool(function_declarations=declarations)],
-            # הקוד שלנו מאמת ומריץ את הכלים, לא ה-SDK
             automatic_function_calling=self.types.AutomaticFunctionCallingConfig(disable=True),
             temperature=self.temperature,
         )
@@ -258,6 +264,8 @@ def run_agent_turn(
     active_decider = mock_decide if decider is None else decider
     decision_mode = "mock" if decider is None else type(decider).__name__
 
+    # איפוס מונה הצעדים בתחילת כל תור כדי שתקציב הצעדים ייאכף לכל תור בנפרד
+    state = state.model_copy(update={"step": 0})
     state = apply_event(state, "user", user_message, max_steps=max_steps)
     turn_observations: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
@@ -304,14 +312,14 @@ def run_agent_turn(
                 attempts=0,
             )
         else:
-            # דגל אישור צפייה נקרא אך ורק מתוך AgentState (לעולם לא מהמודל)
-            is_approved = False
-            if tool_name == "schedule_viewing" and state.viewing_approved:
-                req_apt = tool_args.get("apartment_id") if isinstance(tool_args, dict) else None
-                is_approved = (
-                    state.approved_apartment_id is None
-                    or state.approved_apartment_id == req_apt
-                )
+            # אישור צפייה חייב להגיע מהמצב ולהיות ספציפי לדירה המבוקשת
+            is_approved = (
+                tool_name == "schedule_viewing"
+                and state.viewing_approved
+                and state.approved_apartment_id is not None
+                and isinstance(tool_args, dict)
+                and state.approved_apartment_id == tool_args.get("apartment_id")
+            )
 
             observation = run_tool(
                 tool_name,
@@ -340,6 +348,10 @@ def run_agent_turn(
             max_steps=max_steps,
         )
 
+        # אישור צפייה הוא חד-פעמי ומתאפס מיד לאחר תיאום מוצלח
+        if tool_name == "schedule_viewing" and observation["status"] == "ok":
+            state = set_user_viewing_approval(state, approved=False)
+
         # עדכון שדות המצב בעקבות תצפית תקינה של סינון דירות
         if tool_name == "filter_apartments" and observation["status"] == "ok":
             state = update_constraints(
@@ -363,7 +375,6 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    # 1. הרצה תקינה מלאה: חיפוש -> בדיקת שכונות -> אישור משתמש -> תיאום צפייה
     store_ok = ThreadStore()
     cal_ok = ViewingCalendar()
     s_ok = store_ok.create("trace-success", "ido")
@@ -373,7 +384,6 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
         "אני מחפש דירת 2 חדרים בחיפה עד 5000 ש״ח",
         calendar=cal_ok,
     )
-    # אישור מפורש של המשתמש מתעדכן במצב דרך קוד היישום בלבד
     s_ok = set_user_viewing_approval(turn1["state"], approved=True, apartment_id="apt_1")
     turn2 = run_agent_turn(
         s_ok,
@@ -385,12 +395,13 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
     success_payload = {
         "scenario": "successful_full_flow",
         "decision_mode": "mock",
-        "max_steps": MAX_STEPS,
-        "total_steps_used": turn2["state"].step,
+        "max_steps_per_turn": MAX_STEPS,
+        "total_steps_used": len(turn1["trace"]) + len(turn2["trace"]),
         "turns": [
             {
                 "turn": 1,
                 "user_message": "אני מחפש דירת 2 חדרים בחיפה עד 5000 ש״ח",
+                "steps_used": len(turn1["trace"]),
                 "status": turn1["status"],
                 "final_text": turn1["text"],
                 "trace": turn1["trace"],
@@ -399,6 +410,7 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
                 "turn": 2,
                 "user_message": "אני מאשר, תקבע לי צפייה ל-apt_1 ב-2026-12-20 17:00",
                 "user_approved_in_state": True,
+                "steps_used": len(turn2["trace"]),
                 "status": turn2["status"],
                 "final_text": turn2["text"],
                 "trace": turn2["trace"],
@@ -408,7 +420,6 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
     success_file = out_path / "trace_success.json"
     success_file.write_text(json.dumps(success_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 2. הרצה עם כשל זמני (timeout בתיאום צפייה, ניסיון חוזר אחד, עצירה מבוקרת)
     store_fail = ThreadStore()
     cal_fail = ViewingCalendar()
     s_fail = store_fail.create("trace-transient-failure", "ido")
@@ -430,8 +441,8 @@ def generate_milestone_traces(output_dir: str = "docs/traces") -> dict[str, str]
     failure_payload = {
         "scenario": "transient_timeout_on_schedule_viewing",
         "decision_mode": "mock",
-        "max_steps": MAX_STEPS,
-        "total_steps_used": fail_turn["state"].step,
+        "max_steps_per_turn": MAX_STEPS,
+        "total_steps_used": len(fail_turn["trace"]),
         "user_approved_in_state": True,
         "status": fail_turn["status"],
         "final_text": fail_turn["text"],

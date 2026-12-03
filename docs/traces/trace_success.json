@@ -1,12 +1,13 @@
 {
   "scenario": "successful_full_flow",
   "decision_mode": "mock",
-  "max_steps": 8,
+  "max_steps_per_turn": 8,
   "total_steps_used": 6,
   "turns": [
     {
       "turn": 1,
       "user_message": "אני מחפש דירת 2 חדרים בחיפה עד 5000 ש״ח",
+      "steps_used": 4,
       "status": "final",
       "final_text": "מצאתי את הדירות המתאימות הבאות:\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?",
       "trace": [
@@ -117,11 +118,12 @@
       "turn": 2,
       "user_message": "אני מאשר, תקבע לי צפייה ל-apt_1 ב-2026-12-20 17:00",
       "user_approved_in_state": true,
+      "steps_used": 2,
       "status": "final",
       "final_text": "הצפייה לדירה apt_1 נקבעה בהצלחה למועד 2026-12-20 17:00 (מספר אישור: BOOK-apt_1-2026-12-20_1700).",
       "trace": [
         {
-          "step": 5,
+          "step": 1,
           "decision_mode": "mock",
           "action": {
             "kind": "tool",
@@ -144,7 +146,7 @@
           }
         },
         {
-          "step": 6,
+          "step": 2,
           "decision_mode": "mock",
           "action": {
             "kind": "final",

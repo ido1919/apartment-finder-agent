@@ -1,7 +1,7 @@
 {
   "scenario": "transient_timeout_on_schedule_viewing",
   "decision_mode": "mock",
-  "max_steps": 8,
+  "max_steps_per_turn": 8,
   "total_steps_used": 2,
   "user_approved_in_state": true,
   "status": "final",
