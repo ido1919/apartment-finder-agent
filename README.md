@@ -36,7 +36,7 @@
 
 ## התקנה והרצה מקומית
 ```bash
-git clone [https://github.com/ido1919/apartment-finder-agent.git](https://github.com/ido1919/apartment-finder-agent.git)
+git clone https://github.com/ido1919/apartment-finder-agent.git
 cd apartment-finder-agent
 python3 -m venv .venv
 source .venv/bin/activate
