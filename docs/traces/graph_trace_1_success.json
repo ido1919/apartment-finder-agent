@@ -1,0 +1,347 @@
+{
+  "scenario": "path_1_success",
+  "thread_id": "trace-m2-success",
+  "status": "DONE",
+  "steps_used": 3,
+  "max_steps": 6,
+  "preserved_preferences": {
+    "city": "חיפה",
+    "max_budget": 5000,
+    "rooms": 2,
+    "parking": true
+  },
+  "trace": [
+    "INTAKE_SLOTS:READY",
+    "AGENT_LLM:TOOL_CALL",
+    "EXECUTE_TOOL:TOOL_DONE",
+    "AGENT_LLM:TOOL_CALL",
+    "EXECUTE_TOOL:TOOL_DONE",
+    "AGENT_LLM:TOOL_CALL",
+    "EXECUTE_TOOL:TOOL_DONE",
+    "AGENT_LLM:FINAL_ANSWER",
+    "RESPOND:ANSWER_SENT"
+  ],
+  "final_answer": "מצאתי את הדירות המתאימות הבאות:\n(נשמרו העדפותיך: תקציב עד 5000 ש״ח ודרישת חניה)\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה (לא אושרה התאמה לדרישת החניה) | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?",
+  "stream_updates": [
+    {
+      "seq": 1,
+      "node": "intake_slots",
+      "update": {
+        "step": 0,
+        "attempts": 0,
+        "neighborhood_calls": 0,
+        "pending_tool_call": null,
+        "approved_apartment_id": null,
+        "status": "",
+        "answer": "",
+        "turn_results_start": 0,
+        "turn_done_calls_start": 0,
+        "turn_texts_start": 0,
+        "preferences": {
+          "city": "חיפה",
+          "max_budget": 5000,
+          "rooms": 2,
+          "parking": true
+        },
+        "question": "",
+        "event": "READY",
+        "trace": [
+          "INTAKE_SLOTS:READY"
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "filter_apartments",
+                "args": {
+                  "city": "חיפה",
+                  "max_budget": 5000,
+                  "rooms": 2
+                },
+                "id": "call_filter_1",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "pending_tool_call": {
+          "id": "call_filter_1",
+          "name": "filter_apartments",
+          "args": {
+            "city": "חיפה",
+            "max_budget": 5000,
+            "rooms": 2
+          },
+          "idempotency_key": "idem-filter_apartments-3c0ae562a6ca"
+        },
+        "event": "TOOL_CALL",
+        "trace": [
+          "AGENT_LLM:TOOL_CALL"
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "node": "execute_tool",
+      "update": {
+        "step": 1,
+        "attempts": 0,
+        "pending_tool_call": null,
+        "results": [
+          {
+            "tool": "filter_apartments",
+            "args": {
+              "city": "חיפה",
+              "max_budget": 5000,
+              "rooms": 2
+            },
+            "attempt": 1,
+            "observation": {
+              "status": "ok",
+              "data": {
+                "apartments": [
+                  {
+                    "id": "apt_1",
+                    "city": "חיפה",
+                    "neighborhood": "כרמל מרכזי",
+                    "price": 4600,
+                    "rooms": 2,
+                    "parking": true,
+                    "move_in_month": "2027-01",
+                    "description": "דירת 2 חדרים מוארת ומשופצת בקרבת מרכז הכרמל.",
+                    "missing_fields": []
+                  },
+                  {
+                    "id": "apt_2",
+                    "city": "חיפה",
+                    "neighborhood": "נווה שאנן",
+                    "price": 4700,
+                    "rooms": 2,
+                    "parking": null,
+                    "move_in_month": "2027-01",
+                    "description": "דירה נעימה בקומה שנייה, קרובה לטכניון.",
+                    "missing_fields": [
+                      "parking"
+                    ]
+                  }
+                ],
+                "count": 2,
+                "is_mock": false
+              },
+              "attempts": 1
+            }
+          }
+        ],
+        "done_calls": [
+          "filter_apartments:city=חיפה,max_budget=5000,rooms=2"
+        ],
+        "messages": [
+          {
+            "type": "tool",
+            "content": "{\"status\": \"ok\", \"data\": {\"apartments\": [{\"id\": \"apt_1\", \"city\": \"חיפה\", \"neighborhood\": \"כרמל מרכזי\", \"price\": 4600, \"rooms\": 2, \"parking\": true, \"move_in_month\": \"2027-01\", \"description\": \"דירת 2 חדרים מוארת ומשופצת בקרבת מרכז הכרמל.\", \"missing_fields\": []}, {\"id\": \"apt_2\", \"city\": \"חיפה\", \"neighborhood\": \"נווה שאנן\", \"price\": 4700, \"rooms\": 2, \"parking\": null, \"move_in_month\": \"2027-01\", \"description\": \"דירה נעימה בקומה שנייה, קרובה לטכניון.\", \"missing_fields\": [\"parking\"]}], \"count\": 2, \"is_mock\": false}, \"attempts\": 1}"
+          }
+        ],
+        "event": "TOOL_DONE",
+        "trace": [
+          "EXECUTE_TOOL:TOOL_DONE"
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "get_neighborhood_info",
+                "args": {
+                  "city": "חיפה",
+                  "neighborhood": "כרמל מרכזי"
+                },
+                "id": "call_nb_2",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "pending_tool_call": {
+          "id": "call_nb_2",
+          "name": "get_neighborhood_info",
+          "args": {
+            "city": "חיפה",
+            "neighborhood": "כרמל מרכזי"
+          },
+          "idempotency_key": "idem-get_neighborhood_info-b6bb79bda438"
+        },
+        "event": "TOOL_CALL",
+        "trace": [
+          "AGENT_LLM:TOOL_CALL"
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "node": "execute_tool",
+      "update": {
+        "step": 2,
+        "attempts": 0,
+        "pending_tool_call": null,
+        "results": [
+          {
+            "tool": "get_neighborhood_info",
+            "args": {
+              "city": "חיפה",
+              "neighborhood": "כרמל מרכזי"
+            },
+            "attempt": 1,
+            "observation": {
+              "status": "ok",
+              "data": {
+                "city": "חיפה",
+                "neighborhood": "כרמל מרכזי",
+                "noise_level": 5,
+                "public_transport_score": 9,
+                "is_mock": true
+              },
+              "attempts": 1
+            }
+          }
+        ],
+        "done_calls": [
+          "get_neighborhood_info:city=חיפה,neighborhood=כרמל מרכזי"
+        ],
+        "messages": [
+          {
+            "type": "tool",
+            "content": "{\"status\": \"ok\", \"data\": {\"city\": \"חיפה\", \"neighborhood\": \"כרמל מרכזי\", \"noise_level\": 5, \"public_transport_score\": 9, \"is_mock\": true}, \"attempts\": 1}"
+          }
+        ],
+        "event": "TOOL_DONE",
+        "neighborhood_calls": 1,
+        "trace": [
+          "EXECUTE_TOOL:TOOL_DONE"
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "get_neighborhood_info",
+                "args": {
+                  "city": "חיפה",
+                  "neighborhood": "נווה שאנן"
+                },
+                "id": "call_nb_3",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "pending_tool_call": {
+          "id": "call_nb_3",
+          "name": "get_neighborhood_info",
+          "args": {
+            "city": "חיפה",
+            "neighborhood": "נווה שאנן"
+          },
+          "idempotency_key": "idem-get_neighborhood_info-72c6f7a18286"
+        },
+        "event": "TOOL_CALL",
+        "trace": [
+          "AGENT_LLM:TOOL_CALL"
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "node": "execute_tool",
+      "update": {
+        "step": 3,
+        "attempts": 0,
+        "pending_tool_call": null,
+        "results": [
+          {
+            "tool": "get_neighborhood_info",
+            "args": {
+              "city": "חיפה",
+              "neighborhood": "נווה שאנן"
+            },
+            "attempt": 1,
+            "observation": {
+              "status": "ok",
+              "data": {
+                "city": "חיפה",
+                "neighborhood": "נווה שאנן",
+                "noise_level": 4,
+                "public_transport_score": 8,
+                "is_mock": true
+              },
+              "attempts": 1
+            }
+          }
+        ],
+        "done_calls": [
+          "get_neighborhood_info:city=חיפה,neighborhood=נווה שאנן"
+        ],
+        "messages": [
+          {
+            "type": "tool",
+            "content": "{\"status\": \"ok\", \"data\": {\"city\": \"חיפה\", \"neighborhood\": \"נווה שאנן\", \"noise_level\": 4, \"public_transport_score\": 8, \"is_mock\": true}, \"attempts\": 1}"
+          }
+        ],
+        "event": "TOOL_DONE",
+        "neighborhood_calls": 2,
+        "trace": [
+          "EXECUTE_TOOL:TOOL_DONE"
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "מצאתי את הדירות המתאימות הבאות:\n(נשמרו העדפותיך: תקציב עד 5000 ש״ח ודרישת חניה)\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה (לא אושרה התאמה לדרישת החניה) | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?"
+          }
+        ],
+        "answer": "מצאתי את הדירות המתאימות הבאות:\n(נשמרו העדפותיך: תקציב עד 5000 ש״ח ודרישת חניה)\n- apt_1: כרמל מרכזי (חיפה), 2 חדרים, 4600 ש״ח, יש חניה | שכונה: רעש 5/10, תחבורה 9/10\n- apt_2: נווה שאנן (חיפה), 2 חדרים, 4700 ש״ח, חסר מידע על חניה במודעה (לא אושרה התאמה לדרישת החניה) | שכונה: רעש 4/10, תחבורה 8/10\nשימו לב: קיימים פרטים חסרים בדירות apt_2 (לא הומצאו נתונים).\nהאם תרצה לתאם צפייה לאחת מהדירות האלו?",
+        "event": "FINAL_ANSWER",
+        "trace": [
+          "AGENT_LLM:FINAL_ANSWER"
+        ]
+      }
+    },
+    {
+      "seq": 9,
+      "node": "respond",
+      "update": {
+        "status": "DONE",
+        "event": "ANSWER_SENT",
+        "trace": [
+          "RESPOND:ANSWER_SENT"
+        ]
+      }
+    }
+  ]
+}

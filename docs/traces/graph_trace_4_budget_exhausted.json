@@ -1,0 +1,238 @@
+{
+  "scenario": "path_4_step_budget_exhausted",
+  "thread_id": "trace-m2-budget",
+  "status": "STOPPED_BUDGET",
+  "steps_used": 2,
+  "max_steps": 2,
+  "trace": [
+    "INTAKE_SLOTS:READY",
+    "AGENT_LLM:TOOL_CALL",
+    "EXECUTE_TOOL:TOOL_DONE",
+    "AGENT_LLM:TOOL_CALL",
+    "EXECUTE_TOOL:STEP_RETRY",
+    "EXECUTE_TOOL:BUDGET_EXHAUSTED",
+    "STOPPED_BUDGET"
+  ],
+  "final_answer": "הריצה נעצרה בצורה מבוקרת עקב מיצוי תקציב הצעדים.",
+  "stream_updates": [
+    {
+      "seq": 1,
+      "node": "intake_slots",
+      "update": {
+        "step": 0,
+        "attempts": 0,
+        "neighborhood_calls": 0,
+        "pending_tool_call": null,
+        "approved_apartment_id": null,
+        "status": "",
+        "answer": "",
+        "turn_results_start": 0,
+        "turn_done_calls_start": 0,
+        "turn_texts_start": 0,
+        "preferences": {
+          "city": "חיפה",
+          "max_budget": 5000,
+          "rooms": 2
+        },
+        "question": "",
+        "event": "READY",
+        "trace": [
+          "INTAKE_SLOTS:READY"
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "filter_apartments",
+                "args": {
+                  "city": "חיפה",
+                  "max_budget": 5000,
+                  "rooms": 2
+                },
+                "id": "call_filter_1",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "pending_tool_call": {
+          "id": "call_filter_1",
+          "name": "filter_apartments",
+          "args": {
+            "city": "חיפה",
+            "max_budget": 5000,
+            "rooms": 2
+          },
+          "idempotency_key": "idem-filter_apartments-18ff42df7283"
+        },
+        "event": "TOOL_CALL",
+        "trace": [
+          "AGENT_LLM:TOOL_CALL"
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "node": "execute_tool",
+      "update": {
+        "step": 1,
+        "attempts": 0,
+        "pending_tool_call": null,
+        "results": [
+          {
+            "tool": "filter_apartments",
+            "args": {
+              "city": "חיפה",
+              "max_budget": 5000,
+              "rooms": 2
+            },
+            "attempt": 1,
+            "observation": {
+              "status": "ok",
+              "data": {
+                "apartments": [
+                  {
+                    "id": "apt_1",
+                    "city": "חיפה",
+                    "neighborhood": "כרמל מרכזי",
+                    "price": 4600,
+                    "rooms": 2,
+                    "parking": true,
+                    "move_in_month": "2027-01",
+                    "description": "דירת 2 חדרים מוארת ומשופצת בקרבת מרכז הכרמל.",
+                    "missing_fields": []
+                  },
+                  {
+                    "id": "apt_2",
+                    "city": "חיפה",
+                    "neighborhood": "נווה שאנן",
+                    "price": 4700,
+                    "rooms": 2,
+                    "parking": null,
+                    "move_in_month": "2027-01",
+                    "description": "דירה נעימה בקומה שנייה, קרובה לטכניון.",
+                    "missing_fields": [
+                      "parking"
+                    ]
+                  }
+                ],
+                "count": 2,
+                "is_mock": false
+              },
+              "attempts": 1
+            }
+          }
+        ],
+        "done_calls": [
+          "filter_apartments:city=חיפה,max_budget=5000,rooms=2"
+        ],
+        "messages": [
+          {
+            "type": "tool",
+            "content": "{\"status\": \"ok\", \"data\": {\"apartments\": [{\"id\": \"apt_1\", \"city\": \"חיפה\", \"neighborhood\": \"כרמל מרכזי\", \"price\": 4600, \"rooms\": 2, \"parking\": true, \"move_in_month\": \"2027-01\", \"description\": \"דירת 2 חדרים מוארת ומשופצת בקרבת מרכז הכרמל.\", \"missing_fields\": []}, {\"id\": \"apt_2\", \"city\": \"חיפה\", \"neighborhood\": \"נווה שאנן\", \"price\": 4700, \"rooms\": 2, \"parking\": null, \"move_in_month\": \"2027-01\", \"description\": \"דירה נעימה בקומה שנייה, קרובה לטכניון.\", \"missing_fields\": [\"parking\"]}], \"count\": 2, \"is_mock\": false}, \"attempts\": 1}"
+          }
+        ],
+        "event": "TOOL_DONE",
+        "trace": [
+          "EXECUTE_TOOL:TOOL_DONE"
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "node": "agent_llm",
+      "update": {
+        "messages": [
+          {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "get_neighborhood_info",
+                "args": {
+                  "city": "חיפה",
+                  "neighborhood": "כרמל מרכזי"
+                },
+                "id": "call_nb_2",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "pending_tool_call": {
+          "id": "call_nb_2",
+          "name": "get_neighborhood_info",
+          "args": {
+            "city": "חיפה",
+            "neighborhood": "כרמל מרכזי"
+          },
+          "idempotency_key": "idem-get_neighborhood_info-d847f20cf22c"
+        },
+        "event": "TOOL_CALL",
+        "trace": [
+          "AGENT_LLM:TOOL_CALL"
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "node": "execute_tool",
+      "update": {
+        "step": 2,
+        "attempts": 1,
+        "results": [
+          {
+            "tool": "get_neighborhood_info",
+            "args": {
+              "city": "חיפה",
+              "neighborhood": "כרמל מרכזי"
+            },
+            "attempt": 1,
+            "observation": {
+              "status": "error",
+              "error": {
+                "type": "timeout",
+                "message": "neighborhood service unavailable (after 1 attempts)",
+                "retryable": true
+              },
+              "attempts": 1
+            }
+          }
+        ],
+        "event": "STEP_RETRY",
+        "trace": [
+          "EXECUTE_TOOL:STEP_RETRY"
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "node": "execute_tool",
+      "update": {
+        "event": "BUDGET_EXHAUSTED",
+        "trace": [
+          "EXECUTE_TOOL:BUDGET_EXHAUSTED"
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "node": "stopped_budget",
+      "update": {
+        "status": "STOPPED_BUDGET",
+        "answer": "הריצה נעצרה בצורה מבוקרת עקב מיצוי תקציב הצעדים.",
+        "trace": [
+          "STOPPED_BUDGET"
+        ]
+      }
+    }
+  ]
+}
