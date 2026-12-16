@@ -43,3 +43,5 @@
 | :--- | :--- |
 | עידו אילוז | תכנון ומימוש `src/graph.py` (`StateGraph`, Reducers, `interrupt`, חיבור אופציונלי ל־Gemini), שדרוג סביבת Python 3.12 ונעילת `requirements.txt`, הפקת קובצי העקבות (`docs/traces/`), ניהול ענף `milestone-2` ב־Git ובניית `milestone2_demo.ipynb` |
 | עידו שדמי | כתיבה והרחבת מערך הבדיקות (`tests/test_graph.py`), בדיקת מקרי קצה (אישור קשיח, אימות קלט לפני אישור, אידמפוטנטיות ובידוד `thread_id`), עדכון `README.md`, ניסוח תיעוד אבן דרך 2 (`docs/milestone2.md`), דוח ההתקדמות (`docs/progress_report.md`) ונספח ה־AI (`docs/ai_usage.md`), ואימות הרצה נקייה ב־Google Colab |
+
+*הערה לגבי היסטוריית Git: העבודה על המימוש, הבדיקות והתיעוד בוצעה במשותף על ידי שני בני הזוג, והדחיפה למאגר בוצעה מחשבון GitHub אחד.*
